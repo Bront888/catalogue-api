@@ -29,7 +29,7 @@ async def create_products(payload: ProductCreate):
     next_id += 1
     return product
 
-@app.get("/products", response_model=list[Product])
+@app.get("/products", response_model=list[Product], status_code=204)
 async def get_products(category: str | None = None):
     product_list = list(products.values())
     if category is not None:
