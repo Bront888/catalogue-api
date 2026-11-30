@@ -36,16 +36,17 @@ The API is available at <http://127.0.0.1:8000>. Interactive documentation:
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/` | Health message |
-| `POST` | `/products` | Create a product; returns `201` |
+| `POST` | `/products` | Create a product; returns `201`, or `422` for invalid data |
 | `GET` | `/products` | List products; optionally filter by exact category |
-| `GET` | `/products/{product_id}` | Get a product by ID |
-| `PUT` | `/products/{product_id}` | Replace a product |
-| `DELETE` | `/products/{product_id}` | Delete a product; returns `204` |
+| `GET` | `/products/{product_id}` | Get a product; returns `404` if it does not exist |
+| `PUT` | `/products/{product_id}` | Replace a product; returns `404` if it does not exist |
+| `DELETE` | `/products/{product_id}` | Delete a product; returns `204`, or `404` if it does not exist |
 
 Product requests require a non-empty `name`, a positive `price` with up to two
-decimal places, and a `category`. `in_stock` is optional and defaults to `true`.
-Listing with a category that has no matches returns an empty list. Requests with
-an invalid product ID return `422`; a valid but missing ID returns `404`.
+decimal places and at most 12 digits, and a `category`. `in_stock` is optional
+and defaults to `true`. Listing with a category that has no matches returns an
+empty list. Product IDs are integers; a malformed ID returns `422`, while a
+valid but missing ID returns `404`.
 
 ## Examples
 
