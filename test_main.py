@@ -28,3 +28,31 @@ def test_create_product_invalid_price(test_product):
     test_product["price"] = '0'  # Invalid price
     response = client.post("/products", json=test_product)
     assert response.status_code == 422  # Unprocessable Entity
+
+def test_get_products_by_category(test_product):
+    client.post("/products", json=test_product)
+    other_product = {**test_product, "name": "Other Product", "category": "Other Category"}
+    client.post("/products", json=other_product)
+
+    response = client.get("/products", params={"category": "Test Category"})
+
+    assert response.status_code == 200
+    assert [product["name"] for product in response.json()] == ["Test Product"]
+
+def test_get_products_without_category_filter(test_product):
+    client.post("/products", json=test_product)
+    other_product = {**test_product, "name": "Other Product", "category": "Other Category"}
+    client.post("/products", json=other_product)
+
+    response = client.get("/products")
+
+    assert response.status_code == 200
+    assert [product["name"] for product in response.json()] == ["Test Product", "Other Product"]
+
+def test_get_products_with_nonexistent_category(test_product):
+    client.post("/products", json=test_product)
+
+    response = client.get("/products", params={"category": "Nonexistent Category"})
+
+    assert response.status_code == 200
+    assert response.json() is None

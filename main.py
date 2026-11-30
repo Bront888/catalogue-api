@@ -28,3 +28,13 @@ async def create_products(payload: ProductCreate):
     products[next_id] = product
     next_id += 1
     return product
+
+@app.get("/products", response_model=list[Product])
+async def get_products(category: str | None = None):
+    product_list = list(products.values())
+    if category is not None:
+        if category not in [product.category for product in product_list]:
+            return None
+        else:
+            product_list = [product for product in product_list if product.category == category]
+    return product_list
