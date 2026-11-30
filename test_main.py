@@ -97,3 +97,7 @@ def test_delete_product(test_product):
 
     response = client.get(f"/products/{product_id}")
     assert response.status_code == 404
+
+def test_delete_product_nonexistent_id():
+    response = client.delete("/products/999")
+    assert response.status_code == 404
