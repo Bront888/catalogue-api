@@ -1,5 +1,30 @@
 from fastapi.testclient import TestClient
-from main import app
+import pytest
+import main
+
+app = main.app
 
 client = TestClient(app)
 
+@pytest.fixture
+def test_product():
+    main.products.clear()
+    main.next_id = 1
+    return {
+        "name": "Test Product",
+        "price": '25.50',
+        "category": "Test Category"
+    }
+
+def test_create_product(test_product):
+    response = client.post("/products", json=test_product)
+    assert response.status_code == 201
+    data = response.json()
+    assert data["name"] == test_product["name"]
+    assert data["price"] == test_product["price"]
+    assert data["category"] == test_product["category"]
+
+def test_create_product_invalid_price(test_product):
+    test_product["price"] = '0'  # Invalid price
+    response = client.post("/products", json=test_product)
+    assert response.status_code == 422  # Unprocessable Entity
