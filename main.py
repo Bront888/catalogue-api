@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from decimal import Decimal
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Response, HTTPException
 
 
 class ProductCreate(BaseModel):
@@ -33,8 +33,29 @@ async def create_products(payload: ProductCreate):
 async def get_products(category: str | None = None):
     product_list = list(products.values())
     if category is not None:
-        if category not in [product.category for product in product_list]:
-            return None
-        else:
-            product_list = [product for product in product_list if product.category == category]
+        product_list = [product for product in product_list if product.category == category]
     return product_list
+
+@app.get("/products/{product_id}", response_model=Product)
+async def get_product_by_id(product_id: int):
+    product = products.get(product_id)
+    if product is None:
+        return Response(status_code=404)
+    return product
+
+@app.put("/products/{product_id}", response_model=Product)
+async def update_product(product_id: int, payload: ProductCreate):
+    product = products.get(product_id)
+    if product is None:
+        return Response(status_code=404)
+    updated_product = Product(id=product_id, **payload.model_dump())
+    products[product_id] = updated_product
+    return updated_product
+
+@app.delete("/products/{product_id}", status_code=204)
+async def delete_product(product_id: int):
+    if product_id in products:
+        del products[product_id]
+        return Response(status_code=204)
+    else:
+        raise HTTPException(status_code=404, detail="Product not found")

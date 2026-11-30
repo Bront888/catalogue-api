@@ -55,4 +55,45 @@ def test_get_products_with_nonexistent_category(test_product):
     response = client.get("/products", params={"category": "Nonexistent Category"})
 
     assert response.status_code == 200
-    assert response.json() is None
+    assert response.json() == []
+
+def test_get_product_by_id(test_product):
+    response = client.post("/products", json=test_product)
+    product_id = response.json()["id"]
+
+    response = client.get(f"/products/{product_id}")
+
+    assert response.status_code == 200
+    assert response.json()["id"] == product_id
+
+def test_get_product_by_nonexistent_id():
+    response = client.get("/products/999")
+    assert response.status_code == 404
+
+def test_update_product(test_product):
+    response = client.post("/products", json=test_product)
+    product_id = response.json()["id"]
+
+    updated_product = {**test_product, "name": "Updated Product", "price": '30.00'}
+    response = client.put(f"/products/{product_id}", json=updated_product)
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "Updated Product"
+    assert response.json()["price"] == '30.00'
+
+def test_update_product_nonexistent_id(test_product):
+    updated_product = {**test_product, "name": "Updated Product", "price": '30.00'}
+    response = client.put("/products/999", json=updated_product)
+
+    assert response.status_code == 404
+
+def test_delete_product(test_product):
+    response = client.post("/products", json=test_product)
+    product_id = response.json()["id"]
+
+    response = client.delete(f"/products/{product_id}")
+
+    assert response.status_code == 204
+
+    response = client.get(f"/products/{product_id}")
+    assert response.status_code == 404
