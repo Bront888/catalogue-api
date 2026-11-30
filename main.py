@@ -40,14 +40,14 @@ async def get_products(category: str | None = None):
 async def get_product_by_id(product_id: int):
     product = products.get(product_id)
     if product is None:
-        return Response(status_code=404)
+        raise HTTPException(status_code=404, detail="Product not found")
     return product
 
 @app.put("/products/{product_id}", response_model=Product)
 async def update_product(product_id: int, payload: ProductCreate):
     product = products.get(product_id)
     if product is None:
-        return Response(status_code=404)
+        raise HTTPException(status_code=404, detail="Product not found")
     updated_product = Product(id=product_id, **payload.model_dump())
     products[product_id] = updated_product
     return updated_product
