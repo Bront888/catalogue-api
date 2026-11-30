@@ -70,6 +70,10 @@ def test_get_product_by_nonexistent_id():
     response = client.get("/products/999")
     assert response.status_code == 404
 
+def test_get_product_by_invalid_id():
+    response = client.get("/products/invalid")
+    assert response.status_code == 422
+
 def test_update_product(test_product):
     response = client.post("/products", json=test_product)
     product_id = response.json()["id"]
@@ -86,6 +90,15 @@ def test_update_product_nonexistent_id(test_product):
     response = client.put("/products/999", json=updated_product)
 
     assert response.status_code == 404
+
+def test_update_product_invalid_price(test_product):
+    response = client.post("/products", json=test_product)
+    product_id = response.json()["id"]
+
+    updated_product = {**test_product, "price": '0'}  # Invalid price
+    response = client.put(f"/products/{product_id}", json=updated_product)
+
+    assert response.status_code == 422  # Unprocessable Entity
 
 def test_delete_product(test_product):
     response = client.post("/products", json=test_product)
