@@ -1,6 +1,11 @@
-from pydantic import BaseModel, Field
 from decimal import Decimal
-from fastapi import FastAPI, Response, HTTPException
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException, Response
+from pydantic import BaseModel, Field
+from sqlalchemy import Connection, text
+
+from db import get_conn
 
 
 class ProductCreate(BaseModel):
@@ -37,11 +42,15 @@ async def get_products(category: str | None = None):
     return product_list
 
 @app.get("/products/{product_id}", response_model=Product)
-async def get_product_by_id(product_id: int):
-    product = products.get(product_id)
-    if product is None:
+def get_product_by_id(product_id: int, conn: Annotated[Connection, Depends(get_conn)]):
+
+    result = conn.execute(text("select * from products where id = :product_id"), {"product_id": product_id})
+    
+    row = result.mappings().first()
+    if row is None:
         raise HTTPException(status_code=404, detail="Product not found")
-    return product
+    else:
+        return row
 
 @app.put("/products/{product_id}", response_model=Product)
 async def update_product(product_id: int, payload: ProductCreate):
