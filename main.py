@@ -27,15 +27,16 @@ async def root():
     return {"message": "Healthy status"}
 
 @app.post("/products", response_model=Product, status_code=201)
-async def create_products(payload: ProductCreate):
-    global next_id
-    product = Product(id=next_id, **payload.model_dump())
-    products[next_id] = product
-    next_id += 1
-    return product
+def create_products(payload: ProductCreate, conn: Annotated[Connection, Depends(get_conn)]):
+    result = conn.execute(text("insert into products (name, price, category, in_stock) values (:name, :price, :category, :in_stock) returning *"), payload.model_dump())
+    conn.commit()
+    row = result.mappings().first()
+    if row is None:
+        raise HTTPException(status_code=400, detail="Failed to create product")
+    return row
 
 @app.get("/products", response_model=list[Product])
-async def get_products(category: str | None = None):
+def get_products(category: str | None = None):
     product_list = list(products.values())
     if category is not None:
         product_list = [product for product in product_list if product.category == category]
