@@ -1,7 +1,7 @@
 from collections.abc import Generator
 import os
 from dotenv import load_dotenv
-from sqlalchemy import Connection, create_engine, text
+from sqlalchemy import Connection, create_engine
 
 load_dotenv()
 
