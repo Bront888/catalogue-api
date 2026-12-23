@@ -49,8 +49,8 @@ def get_product_by_id(product_id: int, conn: Annotated[Connection, Depends(get_c
     row = result.mappings().first()
     if row is None:
         raise HTTPException(status_code=404, detail="Product not found")
-    else:
-        return row
+    
+    return row
 
 @app.put("/products/{product_id}", response_model=Product)
 async def update_product(product_id: int, payload: ProductCreate):
