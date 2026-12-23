@@ -36,8 +36,10 @@ def create_products(payload: ProductCreate, conn: Annotated[Connection, Depends(
     return row
 
 @app.get("/products", response_model=list[Product])
-def get_products(category: str | None = None):
-    product_list = list(products.values())
+def get_products(conn: Annotated[Connection, Depends(get_conn)], category: str | None = None):
+    result = conn.execute(text("select * from products"))
+    rows = result.mappings().all()
+    product_list = [Product(**row) for row in rows]
     if category is not None:
         product_list = [product for product in product_list if product.category == category]
     return product_list
