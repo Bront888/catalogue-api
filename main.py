@@ -56,18 +56,17 @@ def get_product_by_id(product_id: int, conn: Annotated[Connection, Depends(get_c
     return row
 
 @app.put("/products/{product_id}", response_model=Product)
-async def update_product(product_id: int, payload: ProductCreate):
-    product = products.get(product_id)
-    if product is None:
+async def update_product(conn: Annotated[Connection, Depends(get_conn)], product_id: int, payload: ProductCreate):
+    result = conn.execute(text("update products set name = :name, price = :price, category = :category, in_stock = :in_stock where id = :product_id returning *"), {**payload.model_dump(), "product_id": product_id})
+    conn.commit()
+    row = result.mappings().first()
+    if row is None:
         raise HTTPException(status_code=404, detail="Product not found")
-    updated_product = Product(id=product_id, **payload.model_dump())
-    products[product_id] = updated_product
-    return updated_product
+    return row
 
 @app.delete("/products/{product_id}", status_code=204)
-async def delete_product(product_id: int):
-    if product_id in products:
-        del products[product_id]
-        return Response(status_code=204)
-    else:
+async def delete_product(product_id: int, conn: Annotated[Connection, Depends(get_conn)]):
+    result = conn.execute(text("delete from products where id = :product_id"), {"product_id": product_id})
+    conn.commit()
+    if result.rowcount == 0:
         raise HTTPException(status_code=404, detail="Product not found")
